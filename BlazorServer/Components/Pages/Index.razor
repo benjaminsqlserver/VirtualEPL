@@ -1,0 +1,86 @@
+@page "/"
+@attribute [Authorize]
+@rendermode InteractiveServer
+@using VirtualEPL.Models
+
+
+<PageTitle>Home - Virtual Soccer League</PageTitle>
+
+<RadzenStack Gap="2rem">
+    <RadzenCard>
+        <RadzenText TextStyle="TextStyle.H3">Welcome to Virtual Soccer League</RadzenText>
+        <RadzenText TextStyle="TextStyle.Body1">
+            Manage and simulate your own virtual soccer league with 20 teams competing over 38 matchdays.
+        </RadzenText>
+    </RadzenCard>
+
+    <RadzenCard>
+        <RadzenText TextStyle="TextStyle.H4">Getting Started</RadzenText>
+        <RadzenStack Gap="1rem" class="rz-mt-4">
+            <RadzenCard Variant="Variant.Outlined" class="clickable-card" Style="cursor: pointer;"
+                        @onclick="@(() => NavigationManager.NavigateTo("/simulate"))">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="play_arrow" Style="font-size: 2rem; color: var(--rz-success);" />
+                    <div>
+                        <RadzenText TextStyle="TextStyle.H6">1. Simulate a New Season</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">Generate a complete 38-matchday season with random results based on historical data.</RadzenText>
+                    </div>
+                    <RadzenIcon Icon="arrow_forward" Style="font-size: 1.5rem; margin-left: auto; color: var(--rz-text-tertiary-color);" />
+                </RadzenStack>
+            </RadzenCard>
+
+            <RadzenCard Variant="Variant.Outlined" class="clickable-card" Style="cursor: pointer;"
+                        @onclick="@(() => NavigationManager.NavigateTo("/fixtures"))">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="event" Style="font-size: 2rem; color: var(--rz-info);" />
+                    <div>
+                        <RadzenText TextStyle="TextStyle.H6">2. View Fixtures</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">Select any simulated season and choose 10 fixtures to view their results.</RadzenText>
+                    </div>
+                    <RadzenIcon Icon="arrow_forward" Style="font-size: 1.5rem; margin-left: auto; color: var(--rz-text-tertiary-color);" />
+                </RadzenStack>
+            </RadzenCard>
+
+            <RadzenCard Variant="Variant.Outlined" class="clickable-card" Style="cursor: pointer;"
+                        @onclick="@(() => NavigationManager.NavigateTo("/league-table"))">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="table_chart" Style="font-size: 2rem; color: var(--rz-warning);" />
+                    <div>
+                        <RadzenText TextStyle="TextStyle.H6">3. View League Table</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">See the complete standings for any simulated season with points, goals, and positions.</RadzenText>
+                    </div>
+                    <RadzenIcon Icon="arrow_forward" Style="font-size: 1.5rem; margin-left: auto; color: var(--rz-text-tertiary-color);" />
+                </RadzenStack>
+            </RadzenCard>
+        </RadzenStack>
+    </RadzenCard>
+
+    @if (seasons != null && seasons.Any())
+    {
+        <RadzenCard>
+            <RadzenText TextStyle="TextStyle.H4">Recent Seasons</RadzenText>
+            <RadzenDataList Data="@seasons.Take(5)" TItem="Season" class="rz-mt-4">
+                <Template Context="season">
+                    <RadzenCard Variant="Variant.Outlined">
+                        <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" AlignItems="AlignItems.Center">
+                            <div>
+                                <RadzenText TextStyle="TextStyle.H6">@season.SeasonName</RadzenText>
+                                <RadzenText TextStyle="TextStyle.Body2">Simulated: @season.SimulatedDate.ToString("dd MMM yyyy HH:mm")</RadzenText>
+                            </div>
+                            <RadzenButton Text="View Table" ButtonStyle="ButtonStyle.Primary" Size="ButtonSize.Small"
+                                          Click="@(() => NavigateToTable(season.SeasonNumber))" />
+                        </RadzenStack>
+                    </RadzenCard>
+                </Template>
+            </RadzenDataList>
+        </RadzenCard>
+    }
+    else
+    {
+        <RadzenCard>
+            <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter">
+                No seasons have been simulated yet. Click on "Simulate Season" to get started!
+            </RadzenAlert>
+        </RadzenCard>
+    }
+</RadzenStack>

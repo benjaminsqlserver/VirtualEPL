@@ -1,0 +1,69 @@
+@page "/simulate"
+
+@attribute [Authorize(Roles="Admin")]
+@rendermode InteractiveServer
+@using VirtualEPL.Models
+
+<PageTitle>Simulate Season - Virtual Soccer League</PageTitle>
+
+<RadzenStack Gap="2rem">
+    <RadzenCard>
+        <RadzenText TextStyle="TextStyle.H3">Simulate New Season</RadzenText>
+        <RadzenText TextStyle="TextStyle.Body1">
+            Click the button below to generate a new season with 38 matchdays. Each fixture will use historical data to determine realistic results.
+        </RadzenText>
+    </RadzenCard>
+
+    <RadzenCard>
+        <RadzenStack Gap="1.5rem">
+            <RadzenText TextStyle="TextStyle.H5">Season Information</RadzenText>
+
+            @if (isSimulating)
+            {
+                <RadzenProgressBar Value="100" ShowValue="false" Mode="ProgressBarMode.Indeterminate" />
+                <RadzenText TextStyle="TextStyle.Body1">Simulating season... Please wait.</RadzenText>
+            }
+            else
+            {
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                    <RadzenIcon Icon="info" Style="font-size: 1.5rem; color: var(--rz-info);" />
+                    <div>
+                        <RadzenText TextStyle="TextStyle.Subtitle1">Next Season: @(nextSeasonNumber)</RadzenText>
+                        <RadzenText TextStyle="TextStyle.Body2">This will generate 380 fixtures (10 fixtures per MatchDay Over 38 weeks)</RadzenText>
+                    </div>
+                </RadzenStack>
+
+                <RadzenButton Text="Simulate New Season"
+                              Icon="play_arrow"
+                              ButtonStyle="ButtonStyle.Success"
+                              Size="ButtonSize.Large"
+                              Click="@SimulateNewSeason"
+                              Style="width: 250px;" />
+            }
+        </RadzenStack>
+    </RadzenCard>
+
+    @if (seasons != null && seasons.Any())
+    {
+        <RadzenCard>
+            <RadzenText TextStyle="TextStyle.H4">Previously Simulated Seasons</RadzenText>
+            <RadzenDataGrid Data="@seasons" TItem="Season" AllowSorting="true" class="rz-mt-4">
+                <Columns>
+                    <RadzenDataGridColumn TItem="Season" Property="SeasonNumber" Title="Season #" Width="120px" />
+                    <RadzenDataGridColumn TItem="Season" Property="SeasonName" Title="Season Name" />
+                    <RadzenDataGridColumn TItem="Season" Property="SimulatedDate" Title="Simulated Date" FormatString="{0:dd MMM yyyy HH:mm}" />
+                    <RadzenDataGridColumn TItem="Season" Title="Actions" Width="200px">
+                        <Template Context="season">
+                            <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem">
+                                <RadzenButton Text="Fixtures" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Light"
+                                              Click="@(() => NavigationManager.NavigateTo($"/fixtures/{season.SeasonNumber}"))" />
+                                <RadzenButton Text="Table" Size="ButtonSize.Small" ButtonStyle="ButtonStyle.Primary"
+                                              Click="@(() => NavigationManager.NavigateTo($"/league-table/{season.SeasonNumber}"))" />
+                            </RadzenStack>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+        </RadzenCard>
+    }
+</RadzenStack>

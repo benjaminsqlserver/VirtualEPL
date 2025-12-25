@@ -1,0 +1,169 @@
+@page "/league-table"
+
+@attribute [Authorize]
+@page "/league-table/{SeasonNumber:int}"
+@rendermode InteractiveServer
+@using VirtualEPL.Models
+
+<PageTitle>League Table - Virtual Soccer League</PageTitle>
+
+<RadzenStack Gap="2rem">
+    <RadzenCard>
+        <RadzenText TextStyle="TextStyle.H3">League Table</RadzenText>
+        <RadzenText TextStyle="TextStyle.Body1">
+            View the complete standings for any simulated season.
+        </RadzenText>
+    </RadzenCard>
+
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <RadzenText TextStyle="TextStyle.H5">Select Season</RadzenText>
+
+            @if (seasons != null && seasons.Any())
+            {
+                <RadzenDropDown @bind-Value="selectedSeasonNumber"
+                                Data="@seasons"
+                                TextProperty="SeasonName"
+                                ValueProperty="SeasonNumber"
+                                Change="@OnSeasonChanged"
+                                Style="width: 300px;" />
+            }
+            else
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter">
+                    No seasons available. Please simulate a season first.
+                </RadzenAlert>
+            }
+        </RadzenStack>
+    </RadzenCard>
+
+    @if (standings != null && standings.Any())
+    {
+        <RadzenCard>
+            <RadzenText TextStyle="TextStyle.H4" class="rz-mb-4">
+                @selectedSeasonName Standings
+            </RadzenText>
+
+            <RadzenDataGrid Data="@standings" TItem="LeagueStanding"
+                            AllowSorting="false"
+                            class="standings-table">
+                <Columns>
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Position" Title="Pos" Width="70px" TextAlign="TextAlign.Center">
+                        <Template Context="standing">
+                            <RadzenBadge Text="@standing.Position.ToString()"
+                                         BadgeStyle="@GetPositionBadgeStyle(standing.Position)"
+                                         Variant="Variant.Filled" />
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="TeamCode" Title="Team" Width="100px">
+                        <Template Context="standing">
+                            <RadzenText TextStyle="TextStyle.Subtitle2" Style="font-weight: bold;">@standing.TeamCode</RadzenText>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="TeamName" Title="Team Name" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Played" Title="P" Width="70px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Won" Title="W" Width="70px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Drawn" Title="D" Width="70px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Lost" Title="L" Width="70px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="GoalsFor" Title="GF" Width="80px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="GoalsAgainst" Title="GA" Width="80px" TextAlign="TextAlign.Center" />
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="GoalDifference" Title="GD" Width="80px" TextAlign="TextAlign.Center">
+                        <Template Context="standing">
+                            <RadzenText TextStyle="TextStyle.Body1"
+                                        Style="@($"color: {(standing.GoalDifference > 0 ? "var(--rz-success)" : standing.GoalDifference < 0 ? "var(--rz-danger)" : "inherit")}; font-weight: 500;")">
+                                @(standing.GoalDifference > 0 ? "+" : "")@standing.GoalDifference
+                            </RadzenText>
+                        </Template>
+                    </RadzenDataGridColumn>
+                    <RadzenDataGridColumn TItem="LeagueStanding" Property="Points" Title="Pts" Width="80px" TextAlign="TextAlign.Center">
+                        <Template Context="standing">
+                            <RadzenText TextStyle="TextStyle.Subtitle1" Style="font-weight: bold;">@standing.Points</RadzenText>
+                        </Template>
+                    </RadzenDataGridColumn>
+                </Columns>
+            </RadzenDataGrid>
+
+            <RadzenStack Orientation="Orientation.Horizontal" Gap="2rem" class="rz-mt-4" Wrap="FlexWrap.Wrap">
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenBadge BadgeStyle="BadgeStyle.Success" Variant="Variant.Filled" Text=" " />
+                    <RadzenText TextStyle="TextStyle.Caption">Champion</RadzenText>
+                </RadzenStack>
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenBadge BadgeStyle="BadgeStyle.Info" Variant="Variant.Filled" Text=" " />
+                    <RadzenText TextStyle="TextStyle.Caption">Champions League</RadzenText>
+                </RadzenStack>
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenBadge BadgeStyle="BadgeStyle.Warning" Variant="Variant.Filled" Text=" " />
+                    <RadzenText TextStyle="TextStyle.Caption">Europa League</RadzenText>
+                </RadzenStack>
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="0.5rem" AlignItems="AlignItems.Center">
+                    <RadzenBadge BadgeStyle="BadgeStyle.Danger" Variant="Variant.Filled" Text=" " />
+                    <RadzenText TextStyle="TextStyle.Caption">Relegation</RadzenText>
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
+
+        <RadzenCard>
+            <RadzenText TextStyle="TextStyle.H5">Season Statistics</RadzenText>
+            <RadzenRow Gap="1rem" class="rz-mt-3">
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                    <RadzenCard Variant="Variant.Outlined">
+                        <RadzenStack Gap="0.5rem">
+                            <RadzenText TextStyle="TextStyle.Overline">Total Goals</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H5">@standings.Sum(s => s.GoalsFor)</RadzenText>
+                        </RadzenStack>
+                    </RadzenCard>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                    <RadzenCard Variant="Variant.Outlined">
+                        <RadzenStack Gap="0.5rem">
+                            <RadzenText TextStyle="TextStyle.Overline">Average Goals/Match</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H5">@((standings.Sum(s => s.GoalsFor) / 380.0).ToString("F2"))</RadzenText>
+                        </RadzenStack>
+                    </RadzenCard>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                    <RadzenCard Variant="Variant.Outlined">
+                        <RadzenStack Gap="0.5rem">
+                            <RadzenText TextStyle="TextStyle.Overline">Highest Scoring Team</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H5">@standings.OrderByDescending(s => s.GoalsFor).First().TeamCode</RadzenText>
+                            <RadzenText TextStyle="TextStyle.Caption">@standings.OrderByDescending(s => s.GoalsFor).First().GoalsFor goals</RadzenText>
+                        </RadzenStack>
+                    </RadzenCard>
+                </RadzenColumn>
+                <RadzenColumn Size="12" SizeMD="6" SizeLG="3">
+                    <RadzenCard Variant="Variant.Outlined">
+                        <RadzenStack Gap="0.5rem">
+                            <RadzenText TextStyle="TextStyle.Overline">Best Defense</RadzenText>
+                            <RadzenText TextStyle="TextStyle.H5">@standings.OrderBy(s => s.GoalsAgainst).First().TeamCode</RadzenText>
+                            <RadzenText TextStyle="TextStyle.Caption">@standings.OrderBy(s => s.GoalsAgainst).First().GoalsAgainst conceded</RadzenText>
+                        </RadzenStack>
+                    </RadzenCard>
+                </RadzenColumn>
+            </RadzenRow>
+        </RadzenCard>
+    }
+</RadzenStack>
+
+<style>
+    .standings-table .rz-datatable-data tr:nth-child(1) {
+        background-color: var(--rz-success-lighter);
+    }
+
+    .standings-table .rz-datatable-data tr:nth-child(2),
+    .standings-table .rz-datatable-data tr:nth-child(3),
+    .standings-table .rz-datatable-data tr:nth-child(4) {
+        background-color: var(--rz-info-lighter);
+    }
+
+    .standings-table .rz-datatable-data tr:nth-child(5),
+    .standings-table .rz-datatable-data tr:nth-child(6) {
+        background-color: var(--rz-warning-lighter);
+    }
+
+    .standings-table .rz-datatable-data tr:nth-child(18),
+    .standings-table .rz-datatable-data tr:nth-child(19),
+    .standings-table .rz-datatable-data tr:nth-child(20) {
+        background-color: var(--rz-danger-lighter);
+    }
+</style>

@@ -1,0 +1,161 @@
+@page "/fixtures"
+@attribute [Authorize]
+@page "/fixtures/{SeasonNumber:int}"
+@rendermode InteractiveServer
+@using VirtualEPL.Models
+
+
+<PageTitle>View Fixtures</PageTitle>
+
+<RadzenStack Gap="1rem">
+    <RadzenCard>
+        <RadzenText TextStyle="TextStyle.H4">View Fixtures</RadzenText>
+        <RadzenText TextStyle="TextStyle.Body1">Select a season and specific fixtures to view their results.</RadzenText>
+    </RadzenCard>
+
+    <RadzenCard>
+        <RadzenStack Gap="1rem">
+            <RadzenText TextStyle="TextStyle.H5">Select Season</RadzenText>
+
+            @if (seasons != null && seasons.Any())
+            {
+                <RadzenDropDown @bind-Value="selectedSeasonNumber"
+                                Data="@seasons"
+                                TextProperty="SeasonName"
+                                ValueProperty="SeasonNumber"
+                                Change="@OnSeasonChanged"
+                                Style="width: 300px;"
+                                Placeholder="Select a season" />
+            }
+            else
+            {
+                <RadzenAlert AlertStyle="AlertStyle.Info" Variant="Variant.Flat" Shade="Shade.Lighter">
+                    No seasons available. Please simulate a season first.
+                </RadzenAlert>
+            }
+        </RadzenStack>
+    </RadzenCard>
+
+    @if (selectedSeasonNumber.HasValue && availableTeams != null && availableTeams.Any())
+    {
+        <RadzenCard>
+            <RadzenStack Gap="1rem">
+                <RadzenText TextStyle="TextStyle.H5">Select 10 Fixtures</RadzenText>
+                <RadzenText TextStyle="TextStyle.Body2">Choose home and away teams for each fixture</RadzenText>
+
+                @for (int i = 0; i < 10; i++)
+                {
+                    int index = i; // Capture for lambda
+                                   <RadzenCard Variant="Variant.Outlined" class="rz-p-3">
+                                       <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                                           <RadzenBadge Text="@((i + 1).ToString())" BadgeStyle="BadgeStyle.Secondary" />
+
+                            <RadzenStack Gap="0.5rem" Style="flex: 1;">
+                                <RadzenLabel Text="Home Team" />
+                                <RadzenDropDown @bind-Value="fixtureSelections[index].HomeTeamCode"
+                                                Data="@availableTeams"
+                                                TextProperty="TeamName"
+                                                ValueProperty="TeamCode"
+                                                Placeholder="Select home team"
+                                                Style="width: 100%;" />
+                            </RadzenStack>
+
+                            <RadzenText TextStyle="TextStyle.H6" Style="margin-top: 1.5rem;">vs</RadzenText>
+
+                            <RadzenStack Gap="0.5rem" Style="flex: 1;">
+                                <RadzenLabel Text="Away Team" />
+                                <RadzenDropDown @bind-Value="fixtureSelections[index].AwayTeamCode"
+                                                Data="@availableTeams"
+                                                TextProperty="TeamName"
+                                                ValueProperty="TeamCode"
+                                                Placeholder="Select away team"
+                                                Style="width: 100%;" />
+                            </RadzenStack>
+                        </RadzenStack>
+                    </RadzenCard>
+                }
+
+                <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" class="rz-mt-3">
+                    <RadzenButton Text="View Results"
+                                  Icon="visibility"
+                                  ButtonStyle="ButtonStyle.Primary"
+                                  Click="@LoadSelectedFixtures" />
+
+                    <RadzenButton Text="Download Results"
+                                  Icon="download"
+                                  ButtonStyle="ButtonStyle.Success"
+                                  Click="@DownloadResults"
+                                  Disabled="@(!selectedFixtures.Any())" />
+
+                    <RadzenButton Text="Cancel"
+                                  Icon="cancel"
+                                  ButtonStyle="ButtonStyle.Light"
+                                  Click="@ReloadAllFixtures" />
+                </RadzenStack>
+            </RadzenStack>
+        </RadzenCard>
+
+        @if (selectedFixtures.Any())
+        {
+            <RadzenCard>
+                <RadzenStack Gap="1rem">
+                    <RadzenText TextStyle="TextStyle.H5">Selected Fixtures Results</RadzenText>
+                    <RadzenDataList Data="@selectedFixtures" TItem="Fixture">
+                        <Template Context="fixture">
+                            <RadzenCard Variant="Variant.Outlined" class="rz-mb-2">
+                                <RadzenStack Orientation="Orientation.Horizontal" JustifyContent="JustifyContent.SpaceBetween" AlignItems="AlignItems.Center">
+                                    <RadzenBadge Text="@($"MD {fixture.Matchday}")" BadgeStyle="BadgeStyle.Secondary" />
+                                    <RadzenStack Orientation="Orientation.Horizontal" Gap="1rem" AlignItems="AlignItems.Center">
+                                        <RadzenText TextStyle="TextStyle.H6" Style="min-width: 60px; text-align: right;">@fixture.HomeTeamCode</RadzenText>
+                                        <RadzenBadge Text="@fixture.HomeScore.ToString()" BadgeStyle="@(fixture.HomeScore > fixture.AwayScore ? BadgeStyle.Success : BadgeStyle.Light)" />
+                                        <RadzenText TextStyle="TextStyle.Body1">-</RadzenText>
+                                        <RadzenBadge Text="@fixture.AwayScore.ToString()" BadgeStyle="@(fixture.AwayScore > fixture.HomeScore ? BadgeStyle.Success : BadgeStyle.Light)" />
+                                        <RadzenText TextStyle="TextStyle.H6" Style="min-width: 60px;">@fixture.AwayTeamCode</RadzenText>
+                                    </RadzenStack>
+                                    <RadzenText TextStyle="TextStyle.Caption">Fixture #@fixture.FixtureId</RadzenText>
+                                </RadzenStack>
+                            </RadzenCard>
+                        </Template>
+                    </RadzenDataList>
+                </RadzenStack>
+            </RadzenCard>
+        }
+
+        @if (showAllFixtures && allFixtures != null && allFixtures.Any())
+        {
+            <RadzenCard>
+                <RadzenStack Gap="1rem">
+                    <RadzenText TextStyle="TextStyle.H5">All Fixtures</RadzenText>
+
+                    <RadzenDataGrid @ref="grid"
+                                    Data="@allFixtures"
+                                    TItem="Fixture"
+                                    AllowFiltering="true"
+                                    AllowSorting="true"
+                                    AllowPaging="true"
+                                    PageSize="20"
+                                    PagerHorizontalAlign="HorizontalAlign.Center"
+                                    ShowPagingSummary="true"
+                                    PagingSummaryFormat="Displaying page {0} of {1} (total {2} records)">
+                        <Columns>
+                            <RadzenDataGridColumn TItem="Fixture" Property="Matchday" Title="Matchday" Width="100px" />
+                            <RadzenDataGridColumn TItem="Fixture" Property="HomeTeamCode" Title="Home Team" Width="150px" />
+                            <RadzenDataGridColumn TItem="Fixture" Property="HomeScore" Title="Score" Width="80px" TextAlign="TextAlign.Center">
+                                <Template Context="fixture">
+                                    <RadzenText TextStyle="TextStyle.H6">@fixture.HomeScore</RadzenText>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="Fixture" Property="AwayScore" Title="" Width="80px" TextAlign="TextAlign.Center">
+                                <Template Context="fixture">
+                                    <RadzenText TextStyle="TextStyle.H6">@fixture.AwayScore</RadzenText>
+                                </Template>
+                            </RadzenDataGridColumn>
+                            <RadzenDataGridColumn TItem="Fixture" Property="AwayTeamCode" Title="Away Team" Width="150px" />
+                            <RadzenDataGridColumn TItem="Fixture" Property="FixtureId" Title="Fixture ID" Width="120px" />
+                        </Columns>
+                    </RadzenDataGrid>
+                </RadzenStack>
+            </RadzenCard>
+        }
+    }
+</RadzenStack>

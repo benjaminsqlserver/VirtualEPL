@@ -1,0 +1,56 @@
+@inherits LayoutComponentBase
+<RadzenComponents />
+<RadzenLayout style="background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%); background-size: cover; position: relative; overflow: hidden;">
+    <!-- Animated soccer field pattern overlay -->
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0.1; background-image:
+        repeating-linear-gradient(0deg, transparent, transparent 50px, rgba(255,255,255,0.1) 50px, rgba(255,255,255,0.1) 51px),
+        repeating-linear-gradient(90deg, transparent, transparent 50px, rgba(255,255,255,0.1) 50px, rgba(255,255,255,0.1) 51px);
+        pointer-events: none;">
+    </div>
+
+    <RadzenBody>
+        <RadzenStack JustifyContent="Radzen.JustifyContent.Center" Class="rz-mx-auto rz-p-4" Style="max-width: 1440px; height: 100%;">
+            <RadzenCard class="rz-shadow-3 rz-border-radius-4" style="padding: 0; overflow: hidden; background-color: var(--rz-base-background-color);">
+                <RadzenRow Gap="0">
+                    <RadzenColumn Size="12" SizeSM="6" Class="rz-p-12" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%); position: relative; overflow: hidden;">
+                        <!-- Soccer field decorative elements -->
+                        <div style="position: absolute; top: -50px; right: -50px; width: 200px; height: 200px; border: 3px solid rgba(255,255,255,0.15); border-radius: 50%; pointer-events: none;"></div>
+                        <div style="position: absolute; bottom: -30px; left: -30px; width: 150px; height: 150px; border: 3px solid rgba(255,255,255,0.15); border-radius: 50%; pointer-events: none;"></div>
+
+                        <RadzenImage Path="images/logo-login2.png" style="width: 180px; position: relative; z-index: 1; filter: drop-shadow(0 4px 8px rgba(0,0,0,0.3));"></RadzenImage>
+
+                        <RadzenText Text="Welcome to VirtualEPL!" TextStyle="Radzen.Blazor.TextStyle.H2" class="rz-mt-4 rz-mt-md-12 rz-pt-0 rz-pt-md-8 rz-mb-4 rz-display-none rz-display-sm-block" style="color: #ffffff; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3);" />
+
+                        <RadzenText TextStyle="Radzen.Blazor.TextStyle.Body1" class="rz-mb-6 rz-display-none rz-display-sm-block" style="color: rgba(255,255,255,0.95); font-size: 1.1rem; line-height: 1.6;">
+                            Your ultimate virtual soccer management experience
+                        </RadzenText>
+
+                        <RadzenStack Orientation="Radzen.Orientation.Horizontal" Gap="2rem" class="rz-mb-8 rz-display-none rz-display-sm-flex" style="color: rgba(255,255,255,0.9);">
+                            <RadzenStack Orientation="Radzen.Orientation.Vertical" Gap="0.5rem" AlignItems="Radzen.AlignItems.Center">
+                                <RadzenIcon Icon="sports_soccer" style="font-size: 2.5rem; color: #fbbf24;" />
+                                <RadzenText TextStyle="Radzen.Blazor.TextStyle.Caption" style="color: rgba(255,255,255,0.9); text-align: center;">Manage<br />Your Team</RadzenText>
+                            </RadzenStack>
+                            <RadzenStack Orientation="Radzen.Orientation.Vertical" Gap="0.5rem" AlignItems="Radzen.AlignItems.Center">
+                                <RadzenIcon Icon="leaderboard" style="font-size: 2.5rem; color: #fbbf24;" />
+                                <RadzenText TextStyle="Radzen.Blazor.TextStyle.Caption" style="color: rgba(255,255,255,0.9); text-align: center;">Track<br />Statistics</RadzenText>
+                            </RadzenStack>
+                            <RadzenStack Orientation="Radzen.Orientation.Vertical" Gap="0.5rem" AlignItems="Radzen.AlignItems.Center">
+                                <RadzenIcon Icon="emoji_events" style="font-size: 2.5rem; color: #fbbf24;" />
+                                <RadzenText TextStyle="Radzen.Blazor.TextStyle.Caption" style="color: rgba(255,255,255,0.9); text-align: center;">Win<br />Trophies</RadzenText>
+                            </RadzenStack>
+                        </RadzenStack>
+
+                        <RadzenText TextStyle="Radzen.Blazor.TextStyle.Caption" class="rz-display-none rz-display-sm-block" style="color: rgba(255,255,255,0.7); font-style: italic;">
+                            ⚽ "The beautiful game, virtually perfected"
+                        </RadzenText>
+                    </RadzenColumn>
+
+                    <RadzenColumn Size="12" SizeSM="6" class="rz-p-12">
+                        @Body
+                    </RadzenColumn>
+                </RadzenRow>
+            </RadzenCard>
+            <RadzenText Text="VirtualEPL v1.0.0, Copyright Ⓒ 2025 | Powered by Benjaminsqlserver ⚽" TextStyle="Radzen.Blazor.TextStyle.Caption" TextAlign="Radzen.TextAlign.Center" Style="width: 100%; margin-top: 20px; color: rgba(255,255,255,0.8); text-shadow: 1px 1px 2px rgba(0,0,0,0.5);" TagName="Radzen.Blazor.TagName.P" />
+        </RadzenStack>
+    </RadzenBody>
+</RadzenLayout>
